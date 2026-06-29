@@ -1,0 +1,340 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: dark;
+  color: #e2e8f0;
+  background-color: #0f111a;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #0c0e17;
+  overflow-x: hidden;
+}
+
+#root {
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+/* App container */
+.coach-container {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 2rem;
+  height: calc(100vh - 4rem);
+  min-height: 620px;
+}
+
+/* Sidebar panel */
+.sidebar-panel {
+  background: #151926;
+  border: 1px solid #232a3d;
+  border-radius: 16px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.header-section h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: #ffffff;
+}
+
+.header-section .highlight {
+  color: #3b82f6;
+}
+
+.subtitle {
+  color: #64748b;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 0.25rem;
+}
+
+/* Rep Counter */
+.rep-display {
+  background: #1b2030;
+  border: 1px solid #283149;
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+  margin: 1.5rem 0;
+}
+
+.rep-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #64748b;
+  letter-spacing: 0.1em;
+}
+
+.rep-number {
+  font-size: 5.5rem;
+  font-weight: 800;
+  margin: 0.25rem 0 0 0;
+  line-height: 1;
+  color: #ffffff;
+}
+
+/* Metrics Section */
+.metrics-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  color: #94a3b8;
+}
+
+/* Badges */
+.badge {
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
+
+.state-idle { background: #232a3d; color: #94a3b8; border-color: #334155; }
+.state-up { background: #1e293b; color: #38bdf8; border-color: #0369a1; }
+.state-descending { background: #3c2e1b; color: #fbbf24; border-color: #78350f; }
+.state-bottom_lock { background: #14532d; color: #4ade80; border-color: #15803d; }
+.state-ascending { background: #2e1065; color: #c084fc; border-color: #581c87; }
+
+.error-none { background: #14532d; color: #4ade80; border-color: #15803d; }
+.error-back_arched { background: #451a03; color: #f97316; border-color: #9a3412; }
+.error-short_range { background: #3c2e1b; color: #fbbf24; border-color: #78350f; }
+.error-low_confidence { background: #3c1a1a; color: #f87171; border-color: #991b1b; }
+.error-not_horizontal { background: #451a03; color: #f97316; border-color: #9a3412; }
+
+/* Buttons */
+.button-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.btn {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.btn-primary.btn-active {
+  background: #dc2626;
+}
+
+.btn-primary.btn-active:hover {
+  background: #b91c1c;
+}
+
+.btn-secondary {
+  background: transparent;
+  border-color: #2d3748;
+  color: #cbd5e1;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #1e293b;
+  border-color: #475569;
+}
+
+/* Professional Coach Analysis Panel */
+.coach-bubble-container {
+  background: #1b2030;
+  border: 1px solid #283149;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-top: auto;
+}
+
+.coach-avatar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.avatar-icon {
+  font-size: 1rem;
+}
+
+.avatar-name {
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.speech-bubble p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #cbd5e1;
+}
+
+/* Viewport Panel */
+.viewport-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #080a10;
+  border: 1px solid #232a3d;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+}
+
+.video-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 800px;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.camera-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: rotateY(180deg);
+  border-radius: 8px;
+}
+
+.overlay-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: rotateY(180deg);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Placeholder for inactive camera */
+.camera-placeholder {
+  text-align: center;
+  padding: 3rem;
+}
+
+.placeholder-icon {
+  font-size: 3rem;
+  color: #475569;
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.camera-placeholder h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem 0;
+  color: #ffffff;
+}
+
+.camera-placeholder p {
+  color: #64748b;
+  max-width: 300px;
+  margin: 0 auto;
+  font-size: 0.85rem;
+}
+
+/* Status Banner */
+.status-banner {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #111827;
+  border: 1px solid #374151;
+  padding: 0.6rem 1.4rem;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  z-index: 20;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #ffffff;
+}
+
+.banner-none { border-color: #10b981; }
+.banner-back_arched { border-color: #ea580c; color: #ffedd5; }
+.banner-short_range { border-color: #d97706; color: #fef3c7; }
+.banner-low_confidence { border-color: #dc2626; color: #fee2e2; }
+.banner-not_horizontal { border-color: #ea580c; color: #ffedd5; }
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.banner-back_arched .pulse-dot { background: #ea580c; }
+.banner-short_range .pulse-dot { background: #d97706; }
+.banner-low_confidence .pulse-dot { background: #dc2626; }
+.banner-not_horizontal .pulse-dot { background: #ea580c; }
+
+/* Responsive constraints */
+@media (max-width: 1024px) {
+  .coach-container {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .sidebar-panel {
+    height: auto;
+  }
+}
