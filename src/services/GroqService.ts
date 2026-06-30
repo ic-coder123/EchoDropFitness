@@ -1,5 +1,3 @@
-import { ValidationError } from '../logic/PushUpFSM';
-
 const GROQ_API_KEY = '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';
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
@@ -9,7 +7,7 @@ export class GroqService {
   private currentCue: string = 'Welcome! Let\'s get those reps in.';
   private isLoading: boolean = false;
 
-  public async getCoachingCue(error: ValidationError, reps: number): Promise<string> {
+  public async getCoachingCue(error: string, reps: number): Promise<string> {
     const now = Date.now();
     
     // Ignore NONE error calls
@@ -37,8 +35,8 @@ export class GroqService {
         case 'LOW_CONFIDENCE':
           errorDesc = 'stepping out of the camera view or moving too fast';
           break;
-        case 'NOT_HORIZONTAL':
-          errorDesc = 'trying to cheat by standing completely vertically/upright and waving their hands to trigger reps instead of actually getting on the floor';
+        case 'NOT_IN_POSITION':
+          errorDesc = 'standing up or waving hands instead of being in a push-up position on the floor';
           break;
         default:
           errorDesc = 'losing balance';
@@ -80,7 +78,7 @@ export class GroqService {
       if (error === 'BACK_ARCHED') this.currentCue = "Keep that core tight, don't sag!";
       if (error === 'SHORT_RANGE') this.currentCue = "Nose to the floor! No half reps allowed.";
       if (error === 'LOW_CONFIDENCE') this.currentCue = "I can't see you, stand in the frame.";
-      if (error === 'NOT_HORIZONTAL') this.currentCue = "Nice try, vertical hero. Get on the floor!";
+      if (error === 'NOT_IN_POSITION') this.currentCue = "Get on the floor! This isn't a hand waving contest.";
     } finally {
       this.isLoading = false;
     }

@@ -1,7 +1,7 @@
 import { Point2D, calculateAngle } from '../utils/mathUtils';
 
 export type PushUpState = 'IDLE' | 'UP' | 'DESCENDING' | 'BOTTOM_LOCK' | 'ASCENDING';
-export type ValidationError = 'BACK_ARCHED' | 'SHORT_RANGE' | 'LOW_CONFIDENCE' | 'NOT_HORIZONTAL' | 'NONE';
+export type ValidationError = 'BACK_ARCHED' | 'SHORT_RANGE' | 'LOW_CONFIDENCE' | 'NOT_IN_POSITION' | 'NONE';
 
 export interface FSMOutput {
   state: PushUpState;
@@ -21,12 +21,20 @@ export class PushUpFSM {
   // Cooldown & validation tracking
   private minElbowAngleThisRep: number = 180;
   private stateEntryTime: number = Date.now();
+  private entryShoulderY: number = 0; // Shoulder Y at state entry — used to detect if body is actually descending
+  private entryWristY: number = 0;    // Wrist Y at state entry — used to detect if hands are moving (standing wave)
 
   // Threshold constants
   private static readonly ELBOW_EXTENDED = 155; // Above this, arms are straight (UP state)
   private static readonly ELBOW_FLEXED = 95;    // Below this, chest is close to floor (BOTTOM_LOCK)
   private static readonly BACK_STRAIGHT_THRESHOLD = 145; // Angle shoulder-hip-knee must be > 145 deg (allows for camera skew)
   private static readonly VISIBILITY_THRESHOLD = 0.45; // More lenient to handle side/angled cameras and deep positions
+
+  // Body position check — prevents standing-and-waving false positives
+  private static readonly WRIST_ABOVE_SHOULDER_BUFFER = 0.02; // If wrist.y is more than this above shoulder.y, hands are overhead (tightened from 0.05)
+  private static readonly POSITION_CHECK_VISIBILITY = 0.35; // Minimum visibility for shoulder used in position check
+  private static readonly SHOULDER_DESCENT_MIN = 0.02; // Min shoulder.y increase during descent — body sway is < 0.01, real push-ups are 0.05-0.20
+  private static readonly WRIST_STABILITY_MAX = 0.04;   // Max wrist.y change allowed (hands must stay planted)
 
   public update(landmarks: any): FSMOutput {
     // 1. Lock onto side (left or right) to avoid mid-rep coordinate jump glitches
@@ -59,23 +67,26 @@ export class PushUpFSM {
       this.currentError = 'NONE';
     }
 
-    // 3. Anti-Cheat: Torso Horizontal Constraint (Ensure they are actually horizontal, not standing up)
-    const torsoSlope = Math.abs(shoulder.y - hip.y) / (Math.abs(shoulder.x - hip.x) || 0.001);
-    if (torsoSlope > 1.1) {
-      if (this.state !== 'IDLE') {
-        this.currentError = 'NOT_HORIZONTAL';
-        this.statusText = 'Get horizontal! No standing reps.';
+    // 3. Body Position Check — prevent standing-and-waving false positives
+    //    Wrist position: hands must be below the shoulders (catches overhead waving)
+    if (shoulder && wrist && (shoulder.visibility ?? 0) >= PushUpFSM.POSITION_CHECK_VISIBILITY && (wrist.visibility ?? 0) >= PushUpFSM.POSITION_CHECK_VISIBILITY) {
+      const handsAboveShoulder = wrist.y < (shoulder.y - PushUpFSM.WRIST_ABOVE_SHOULDER_BUFFER);
+      if (handsAboveShoulder) {
+        this.currentError = 'NOT_IN_POSITION';
+        this.statusText = 'Hands go on the floor, not in the air!';
         this.resetFSM();
         return this.getOutput();
       }
-    } else if (this.currentError === 'NOT_HORIZONTAL') {
+    }
+
+    if (this.currentError === 'NOT_IN_POSITION') {
       this.currentError = 'NONE';
     }
 
-    // 3. Compute Elbow Angle
+    // 4. Compute Elbow Angle
     const elbowAngle = calculateAngle(shoulder, elbow, wrist);
 
-    // 4. Anti-Cheat: Back Alignment Constraint (Only checked if hips/knees are visible)
+    // 5. Anti-Cheat: Back Alignment Constraint (Only checked if hips/knees are visible)
     const hasBackVisibility = hip && knee && (hip.visibility ?? 0) >= 0.40 && (knee.visibility ?? 0) >= 0.40;
     if (hasBackVisibility) {
       const backAngle = calculateAngle(shoulder, hip, knee);
@@ -91,7 +102,7 @@ export class PushUpFSM {
       }
     }
 
-    // 5. State Machine Transitions
+    // 6. State Machine Transitions
     const now = Date.now();
     const timeInState = now - this.stateEntryTime;
 
@@ -106,6 +117,8 @@ export class PushUpFSM {
 
       case 'UP':
         if (elbowAngle < 140) {
+          this.entryShoulderY = shoulder.y;
+          this.entryWristY = wrist.y;    // Record wrist position — must stay stable (hands on floor)
           this.transitionTo('DESCENDING');
           this.minElbowAngleThisRep = elbowAngle;
           this.statusText = 'Descending...';
@@ -113,6 +126,23 @@ export class PushUpFSM {
         break;
 
       case 'DESCENDING':
+        // Biomechanical Signature Check — a real push-up requires:
+        //   1. Shoulder DESCENDS (shoulder.y increases — body goes toward floor)
+        //   2. Wrist STAYS STABLE (hands fixed on floor, unlike standing arm waves)
+        // If EITHER condition fails after 300ms, the motion is arm-driven, not a push-up.
+        if (timeInState > 300) {
+          const shoulderDescended = (shoulder.y - this.entryShoulderY) > PushUpFSM.SHOULDER_DESCENT_MIN;
+          const wristStable = Math.abs(wrist.y - this.entryWristY) < PushUpFSM.WRIST_STABILITY_MAX;
+          if (!shoulderDescended || !wristStable) {
+            this.currentError = 'NOT_IN_POSITION';
+            this.statusText = !shoulderDescended
+              ? 'Your body needs to go down, not just your arms!'
+              : 'Keep your hands planted on the floor!';
+            this.resetFSM();
+            return this.getOutput();
+          }
+        }
+
         if (elbowAngle < this.minElbowAngleThisRep) {
           this.minElbowAngleThisRep = elbowAngle;
         }
