@@ -1,16 +1,6 @@
 import { useState, useRef } from 'react';
 import { FitnessCoach } from './components/FitnessCoach';
-
-const EXERCISES = [
-  { name: 'Pushups',       tagline: 'Chest, shoulders, triceps' },
-  { name: 'Squats',        tagline: 'Lower-body strength' },
-  { name: 'Bicep Curls',   tagline: 'Arm definition' },
-  { name: 'Hammer Curls',  tagline: 'Forearms & brachialis' },
-  { name: 'Overhead Press',tagline: 'Shoulder power' },
-  { name: 'Crunches',      tagline: 'Core engagement' },
-  { name: 'Jumping Jacks', tagline: 'Cardio conditioning' },
-  { name: 'Lunges',        tagline: 'Unilateral leg work' },
-];
+import { EXERCISE_LIST } from './logic/exercises';
 
 const FEATURES = [
   { heading: 'Computer-vision tracking', detail: 'MediaPipe Pose feeds a custom biomechanical state machine that counts reps — no wearables, no phone tap, no honesty required.' },
@@ -95,10 +85,11 @@ export default function App() {
               <h2 className="section-title">Built-in exercise library</h2>
             </div>
             <div className="exercises-grid">
-              {EXERCISES.map((ex, i) => (
-                <div key={i} className="exercise-card">
+              {EXERCISE_LIST.map((ex) => (
+                <div key={ex.id} className="exercise-card">
+                  <span className="exercise-card-icon">{ex.icon}</span>
                   <span className="exercise-card-name">{ex.name}</span>
-                  <span className="exercise-card-tag">{ex.tagline}</span>
+                  <span className="exercise-card-tag">{ex.tagline || ex.description}</span>
                 </div>
               ))}
             </div>

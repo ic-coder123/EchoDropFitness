@@ -1,19 +1,24 @@
 import { ExerciseInfo, ExerciseTracker } from '../types';
 import { PushUpTracker } from './PushUpTracker';
+import { SquatTracker } from './SquatTracker';
+import { BicepCurlTracker } from './BicepCurlTracker';
+import { HammerCurlTracker } from './HammerCurlTracker';
+import { OverheadPressTracker } from './OverheadPressTracker';
+import { CrunchTracker } from './CrunchTracker';
+import { JumpingJackTracker } from './JumpingJackTracker';
+import { LungeTracker } from './LungeTracker';
 
-/**
- * Registry of active trackers.
- *
- * Only PushUpTracker is wired to a verified FSM (src/logic/PushUpFSM.ts).
- * SquatTracker and BicepCurlTracker exist but their FSMs are not yet
- * implemented, so they are intentionally kept out of the active registry.
- * When you add a new FSM (e.g. SquatFSM), drop its tracker class in below.
- */
 const TRACKER_CLASSES = [
   PushUpTracker,
+  SquatTracker,
+  BicepCurlTracker,
+  HammerCurlTracker,
+  OverheadPressTracker,
+  CrunchTracker,
+  JumpingJackTracker,
+  LungeTracker,
 ] as const satisfies (new () => ExerciseTracker)[];
 
-// Build lookup maps
 const infoMap = new Map<string, ExerciseInfo>();
 for (const Klass of TRACKER_CLASSES) {
   const instance = new Klass();
@@ -29,7 +34,6 @@ export function getTracker(id: string): ExerciseTracker {
       return instance;
     }
   }
-  // Default to pushups
   return new PushUpTracker();
 }
 

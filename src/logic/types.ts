@@ -17,6 +17,7 @@ export interface ExerciseInfo {
   description: string;
   icon: string;
   color: string;
+  tagline?: string;
 }
 
 export interface ExerciseTracker {
